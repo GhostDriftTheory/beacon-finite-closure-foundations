@@ -1,5 +1,7 @@
 # Beacon × Finite Closure — Mathematical Foundations
 
+[![Verify foundations](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations/actions/workflows/verify.yml)
+
 **AI Assurance, Inc. / 株式会社AIアシュアランス**
 
 A formalized mathematical framework for finite assurance, evidence revision, and responsibility continuity. A fixed judgment origin identifies the context; certified bounds determine which observations suffice for a specified guarantee; checked transitions preserve the associated obligations.
