@@ -267,7 +267,7 @@ The general exact-realization theorem and the support mathematics have classical
 
 ### 8.3 Originality assessment
 
-**The potential novelty of Beacon × Finite Closure lies at the level of its integrated mathematical framework, not necessarily in the individual mathematical ingredients.** Within the scope of the reviewed publications and research records [1–23], including the constituent studies of the strong combined alternative discussed above, we have not identified a published construction establishing the full relationship described in §8.2 (or an equivalent construction under the neutral comparison conditions): deriving finite observation conditions from quantitative residual bounds, realizing the corresponding evidence-sensitive judgment, preserving its meaning under withdrawal, and linking that judgment to the generation and authorized continuity of responsibility obligations.
+**The potential novelty of Beacon × Finite Closure lies at the level of its integrated mathematical framework, not necessarily in the individual mathematical ingredients.** Within the scope of the reviewed publications and research records [1–23], including the constituent studies of the strong combined alternative discussed above, we have not identified a published construction establishing the full relationship described in §8.2: deriving finite observation conditions from quantitative residual bounds, realizing the corresponding evidence-sensitive judgment, preserving its meaning under withdrawal, and linking that judgment to the generation and authorized continuity of responsibility obligations. Nor have we identified a published demonstration of an equivalent construction under the stated neutral comparison conditions.
 
 This supports treating framework-level novelty as a substantive research hypothesis, rather than rejecting it merely because the component mathematics is established. In particular, the ability to combine heterogeneous assurance, verify multiple executions with common certificates, infer missing requirements, reason from safety margins, or maintain assumption-dependent verdicts is not on its own the claimed novelty: each has strong precedents. The framework's inspectable definitions, existence results, executable constructions, bridge theorems, and counterexamples provide a concrete basis on which that hypothesis can be tested by others.
 
@@ -336,3 +336,10 @@ Myhill–Nerode理論、完全抽象解釈、ATMS、有限記号モデル理論�
 最も厳しい比較は、Hypercontracts、関係的・定量的検証、保証論証、証拠管理、責任管理を強く組み合わせた代替方式や、近接研究群との比較である。同じ世界・観測・証拠失効・規則変更・責任方針を与え、同じ判定と責任の継続を再現できるかを評価する。別の数学・証明方式による等価構成も比較対象とする。この統合代替方式の独立構築と等価性の証明は未実施であり、各先行研究の目的が異なることをもって非等価性を主張するものではない。
 
 したがって、個々の数学的要素が既知であっても、統合的な数理体系そのものに新規性が存在する可能性はある。これは限定的な文献調査に基づく研究上の評価であり、網羅的調査、既存体系との数学的非等価性、世界初、特許上の新規性、経済的優位性を立証したという意味ではない。既存体系による等価構成や反例を含む第三者の検証を歓迎する。
+
+---
+
+Copyright © 2026 AI Assurance, Inc. All rights reserved.
+
+No patent license is granted by this publication.
+
