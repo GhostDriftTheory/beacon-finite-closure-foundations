@@ -1,0 +1,11 @@
+name = "beacon-finite-closure-foundations"
+version = "0.1.0"
+defaultTargets = ["BeaconFiniteClosure"]
+
+[[require]]
+name = "responsibility-os-mathematical-foundations"
+git = "https://github.com/GhostDriftTheory/responsibility-os-foundations.git"
+rev = "911660d57f20ae9a38605120375b8ca58713a096"
+
+[[lean_lib]]
+name = "BeaconFiniteClosure"

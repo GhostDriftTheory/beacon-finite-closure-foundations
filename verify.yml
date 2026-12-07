@@ -1,0 +1,44 @@
+name: Verify foundations
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      - name: Resolve and check exact dependency revision
+        run: |
+          lake update
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          python3 verify.py --check-sources
+
+      - name: Build with warnings rejected
+        run: lake build --wfail
+
+      - name: Audit all project and imported dependency declarations
+        run: python3 verify.py --audit
+
+      - name: Independent exact finite diagnostics
+        run: python3 verify.py

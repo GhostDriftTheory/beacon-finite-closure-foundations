@@ -1,0 +1,16 @@
+{"version": "1.1.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url":
+   "https://github.com/GhostDriftTheory/responsibility-os-foundations.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "911660d57f20ae9a38605120375b8ca58713a096",
+   "name": "«responsibility-os-mathematical-foundations»",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "911660d57f20ae9a38605120375b8ca58713a096",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "«beacon-finite-closure-foundations»",
+ "lakeDir": ".lake"}
