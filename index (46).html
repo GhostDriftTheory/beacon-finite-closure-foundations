@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beacon × 有限閉包 — AIの安全運用に、最後まで責任を持てる数学。</title>
+  <!-- KaTeX for crisp mathematical formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --navy-deep: #051c2c;
+      --navy: #0f2c59;
+      --teal: #007a78;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --crimson: #991b1b;
+      --crimson-bg: #fef2f2;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --radius: 3px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Top Executive Bar */
+    .top-bar {
+      background-color: var(--navy-deep);
+      color: #ffffff;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 0.65rem 0;
+      border-bottom: 3px solid var(--teal);
+    }
+
+    .top-bar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .top-brand {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #5eead4;
+      padding: 0.22rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .top-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #5eead4;
+    }
+
+    /* 01. Hero Section (Two-Column Executive Layout) */
+    header.hero {
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3.25rem 0 3rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kicker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--teal);
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.26;
+      color: var(--navy-deep);
+      margin-bottom: 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-sub {
+      font-size: 1.03rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.65rem;
+      line-height: 1.68;
+    }
+
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 560px) {
+      .contrast-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contrast-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.05rem;
+      background: #ffffff;
+    }
+
+    .contrast-box.keep {
+      border-top: 3px solid var(--navy-deep);
+    }
+
+    .contrast-box.reduce {
+      border-top: 3px solid var(--teal);
+    }
+
+    .contrast-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .contrast-box.keep .contrast-label {
+      color: var(--navy-deep);
+    }
+
+    .contrast-box.reduce .contrast-label {
+      color: var(--teal);
+    }
+
+    .contrast-list {
+      list-style: none;
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .contrast-list li {
+      position: relative;
+      padding-left: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .contrast-box.keep .contrast-list li::before {
+      content: "■";
+      position: absolute;
+      left: 0;
+      font-size: 0.65rem;
+      color: var(--navy);
+    }
+
+    .contrast-box.reduce .contrast-list li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      font-size: 0.65rem;
+      color: var(--teal);
+    }
+
+    .hero-visual-frame {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--navy-deep);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: 0 4px 16px rgba(5, 28, 44, 0.04);
+    }
+
+    .hero-visual-caption {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main Content & McKinsey Action Titles */
+    main {
+      padding: 3.25rem 0 4.5rem;
+    }
+
+    section.deck-section {
+      margin-bottom: 4.25rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    h2.action-title {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      font-size: clamp(1.28rem, 2.6vw, 1.62rem);
+      font-weight: 700;
+      color: var(--navy-deep);
+      line-height: 1.38;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid var(--navy-deep);
+      margin-bottom: 1.15rem;
+    }
+
+    .section-lead {
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1.5rem;
+      max-width: 840px;
+    }
+
+    /* 02. Four Pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pillar-card {
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--navy-deep);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .pillar-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: 0.08em;
+    }
+
+    .pillar-icon {
+      width: 26px;
+      height: 26px;
+      color: var(--navy-deep);
+    }
+
+    .pillar-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      line-height: 1.38;
+      margin-bottom: 0.5rem;
+    }
+
+    .pillar-desc {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+      margin-bottom: 0.75rem;
+    }
+
+    .pillar-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      color: var(--teal-dark);
+      background: var(--teal-bg);
+      border: 1px solid #99f6e4;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      align-self: flex-start;
+    }
+
+    /* Exhibit Box */
+    .exhibit {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .exhibit-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .exhibit-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .exhibit-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+      text-transform: uppercase;
+    }
+
+    .exhibit-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--bg-subtle);
+      padding: 0.15rem 0.6rem;
+      border-radius: 2px;
+    }
+
+    .exhibit-action-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      line-height: 1.42;
+    }
+
+    .dual-exhibit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.22fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .dual-exhibit-grid.equal {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .dual-exhibit-grid,
+      .dual-exhibit-grid.equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-panel {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sub-panel-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .exhibit-footnote {
+      margin-top: 1.15rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .exhibit-footnote strong {
+      color: var(--ink-secondary);
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Interactive Verification Lab (EXHIBIT 4) */
+    .lab-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--navy-deep);
+      margin-bottom: 1.25rem;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .lab-tab {
+      padding: 0.65rem 1.15rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lab-tab:hover {
+      background: #e2e8f0;
+    }
+
+    .lab-tab.active {
+      background: var(--navy-deep);
+      color: #ffffff;
+      border-color: var(--navy-deep);
+    }
+
+    .lab-pane {
+      display: none;
+    }
+
+    .lab-pane.active {
+      display: block;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      background: var(--bg-alt);
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .sim-btn {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--navy-deep);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover:not(:disabled) {
+      border-color: var(--navy-deep);
+      background: #eff6ff;
+    }
+
+    .sim-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sim-btn.primary {
+      background: var(--navy-deep);
+      color: #ffffff;
+      border-color: var(--navy-deep);
+    }
+
+    .sim-btn.primary:hover:not(:disabled) {
+      background: #173f7a;
+    }
+
+    .sim-btn.teal-active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 820px) {
+      .timeline-track {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .timeline-track {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .step-node {
+      padding: 0.5rem 0.45rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-node:hover {
+      border-color: var(--navy-deep);
+    }
+
+    .step-node.active {
+      background: var(--navy-deep);
+      border-color: var(--navy-deep);
+      color: #ffffff;
+    }
+
+    .step-node-num {
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: block;
+      opacity: 0.8;
+    }
+
+    .step-node-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: block;
+      margin-top: 0.1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .state-dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .state-dashboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .state-dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.85rem 0.95rem;
+      background: #ffffff;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy-deep);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .metric-sub {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.16rem 0.5rem;
+      border-radius: 2px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    }
+
+    .badge-pass {
+      background: var(--teal-bg);
+      color: var(--teal-dark);
+      border: 1px solid #99f6e4;
+    }
+
+    .badge-hold {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid #fde68a;
+    }
+
+    .badge-crimson {
+      background: var(--crimson-bg);
+      color: var(--crimson);
+      border: 1px solid #fecaca;
+    }
+
+    .badge-neutral {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .sim-explanation {
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.15rem;
+    }
+
+    .sim-explanation.highlight-trap {
+      background: var(--amber-bg);
+      border-color: #f59e0b;
+      border-left-color: var(--amber);
+    }
+
+    .sim-exp-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-bottom: 0.3rem;
+    }
+
+    .sim-exp-body {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      line-height: 1.62;
+    }
+
+    .sim-exp-thm {
+      margin-top: 0.5rem;
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+    }
+
+    /* Lab B Controls */
+    .lab-b-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 780px) {
+      .lab-b-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-panel {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      background: var(--bg-alt);
+    }
+
+    .control-panel h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .cred-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+
+    .cred-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 0.4rem 0.6rem;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .cred-item input {
+      accent-color: var(--teal);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .gate-result-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+
+    .gate-row:last-child {
+      border-bottom: none;
+    }
+
+    /* 07. Harvey Ball Comparison Table (EXHIBIT 5) */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .harvey-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid var(--navy-deep);
+      border-bottom: 2px solid var(--navy-deep);
+      min-width: 720px;
+    }
+
+    .harvey-table th {
+      background: var(--bg-subtle);
+      color: var(--navy-deep);
+      font-size: 0.79rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--border-strong);
+      line-height: 1.35;
+    }
+
+    .harvey-table th:first-child {
+      text-align: left;
+      width: 28%;
+    }
+
+    .harvey-table td {
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      font-size: 0.83rem;
+    }
+
+    .harvey-table td:first-child {
+      text-align: left;
+    }
+
+    .harvey-table tr.highlight-row {
+      background: var(--teal-bg);
+    }
+
+    .harvey-table tr.highlight-row td {
+      border-top: 1.5px solid var(--teal);
+      border-bottom: 1.5px solid var(--teal);
+      font-weight: 700;
+      color: var(--navy-deep);
+    }
+
+    .hb-icon {
+      width: 20px;
+      height: 20px;
+      margin: 0 auto;
+    }
+
+    .harvey-legend {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 0.75rem;
+    }
+
+    .harvey-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* 08. Dark Navy Repository & Verification Band */
+    .foundations-band {
+      background-color: var(--navy-deep);
+      color: #ffffff;
+      padding: 3.5rem 0;
+      margin: 3.5rem 0;
+    }
+
+    .foundations-band .section-eyebrow {
+      color: #5eead4;
+    }
+
+    .foundations-band h2 {
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      font-size: clamp(1.35rem, 3vw, 1.75rem);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .foundations-band .band-desc {
+      color: #cbd5e1;
+      max-width: 780px;
+      font-size: 0.93rem;
+      margin-bottom: 1.85rem;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .metrics-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .metrics-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .verify-stat {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 2px solid #5eead4;
+      border-radius: var(--radius);
+      padding: 0.85rem 0.75rem;
+    }
+
+    .verify-stat-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #5eead4;
+      display: block;
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+    }
+
+    .verify-stat-label {
+      font-size: 0.73rem;
+      color: #e2e8f0;
+      line-height: 1.35;
+      display: block;
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .repo-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .repo-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: #5eead4;
+    }
+
+    .repo-item.primary-repo {
+      border-color: #5eead4;
+      background: rgba(0, 122, 120, 0.24);
+    }
+
+    .repo-domain {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #5eead4;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .repo-q {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.5;
+      margin-bottom: 1.15rem;
+    }
+
+    .repo-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .repo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      background: #ffffff;
+      text-decoration: none;
+      padding: 0.44rem 0.85rem;
+      border-radius: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .repo-btn:hover {
+      background: #5eead4;
+    }
+
+    .repo-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* 09. Technical Appendix */
+    .appendix {
+      border-top: 2px solid var(--navy-deep);
+      padding-top: 2.25rem;
+    }
+
+    .appendix-intro {
+      background: var(--bg-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .appendix-intro h2 {
+      font-size: 1.12rem;
+      color: var(--navy-deep);
+      margin-bottom: 0.3rem;
+    }
+
+    details {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      margin-bottom: 0.8rem;
+      background: #ffffff;
+    }
+
+    summary {
+      padding: 0.9rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--navy-deep);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--teal);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    details[open] summary {
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .details-content {
+      padding: 1.25rem;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      overflow-x: auto;
+    }
+
+    .details-content p {
+      margin-bottom: 0.85rem;
+    }
+
+    .details-content ul {
+      padding-left: 1.25rem;
+    }
+
+    .details-content li {
+      margin-bottom: 0.45rem;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 2px solid var(--navy-deep);
+      border-bottom: 2px solid var(--navy-deep);
+      min-width: 580px;
+    }
+
+    .spec-table th {
+      background: var(--bg-subtle);
+      color: var(--navy-deep);
+      font-size: 0.81rem;
+      font-weight: 700;
+      text-align: left;
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .spec-table td {
+      padding: 0.8rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.84rem;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83em;
+      background: var(--bg-subtle);
+      color: var(--navy-deep);
+      padding: 0.12rem 0.36rem;
+      border-radius: 2px;
+    }
+
+    pre {
+      background: var(--navy-deep);
+      color: #f8fafc;
+      padding: 0.95rem 1.1rem;
+      overflow-x: auto;
+      font-size: 0.81rem;
+      margin: 0.75rem 0;
+      border-radius: 3px;
+    }
+
+    footer {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border-strong);
+      padding: 2rem 0;
+      font-size: 0.81rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Executive Bar -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <span class="top-brand">AI Assurance, Inc. | 株式会社AIアシュアランス — Executive Briefing</span>
+      <span class="top-pill">
+        <span class="top-dot"></span>
+        <span>Lean 4.19.0 Verified | 2,562 Kernel Declarations</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- 01. Hero Section (Two-Column Executive Layout) -->
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="kicker">BEACON × FINITE CLOSURE — LIFECYCLE ASSURANCE</span>
+        <h1>AIの安全運用に、<br>最後まで責任を持てる数学。</h1>
+        <p class="hero-sub">
+          保証したいことから必要な観測を逆算し、保証と責任を最後までつなぐ基礎数理体系。
+        </p>
+
+        <div class="contrast-grid">
+          <div class="contrast-box keep">
+            <span class="contrast-label">守るもの</span>
+            <ul class="contrast-list">
+              <li>判断の原点を保ち、変化に対応</li>
+              <li>保証が回復しても責任を保持</li>
+            </ul>
+          </div>
+          <div class="contrast-box reduce">
+            <span class="contrast-label">減らせる負担</span>
+            <ul class="contrast-list">
+              <li>保証に不要な観測・監視</li>
+              <li>将来の判断に影響しない複雑性</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Strategic Diagram: The Assurance Continuum -->
+      <div class="hero-visual-frame">
+        <div class="hero-visual-caption">
+          <span>The Assurance Continuum</span>
+          <span>Executive Architecture</span>
+        </div>
+        <svg viewBox="0 0 440 310" role="img" aria-label="不確実な現場で保証と責任をつなぐ構造図">
+          <defs>
+            <marker id="h-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2c59"/>
+            </marker>
+            <marker id="h-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#007a78"/>
+            </marker>
+          </defs>
+
+          <!-- Top Zone: Unbounded Complexity -->
+          <rect x="14" y="10" width="412" height="66" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3,2"/>
+          <text x="26" y="30" font-size="10" font-weight="800" fill="#64748b">REAL-WORLD COMPLEXITY（変化し続ける現場）</text>
+          <rect x="26" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="85" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">誤差を含む観測</text>
+          <rect x="161" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="220" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">証拠の失効・撤回</text>
+          <rect x="296" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="355" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">規則改定・担当移管</text>
+
+          <!-- Down Arrows -->
+          <line x1="85" y1="76" x2="85" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
+          <line x1="220" y1="76" x2="220" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
+          <line x1="355" y1="76" x2="355" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
+
+          <!-- Middle Zone: Finite Closure Engine -->
+          <rect x="14" y="109" width="412" height="92" rx="3" fill="#f0fdfa" stroke="#007a78" stroke-width="2"/>
+          <text x="220" y="129" text-anchor="middle" font-size="10.5" font-weight="800" fill="#007a78">BEACON × FINITE CLOSURE ENGINE</text>
+
+          <rect x="26" y="138" width="184" height="52" rx="2" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="118" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#051c2c">判断原点 (Beacon Origin)</text>
+          <text x="118" y="174" text-anchor="middle" font-size="9.5" fill="#334155">基準逆算・義務発生源の固定</text>
+
+          <rect x="230" y="138" width="184" height="52" rx="2" fill="#ffffff" stroke="#007a78" stroke-width="1.2"/>
+          <text x="322" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#007a78">有限閉包 (Finite Closure)</text>
+          <text x="322" y="174" text-anchor="middle" font-size="9.5" fill="#334155">将来判断を変える違いのみ保持</text>
+
+          <!-- Down Arrow to Bottom -->
+          <line x1="220" y1="201" x2="220" y2="226" stroke="#007a78" stroke-width="2" marker-end="url(#h-arr-teal)"/>
+
+          <!-- Bottom Zone: Unbroken Accountability -->
+          <rect x="14" y="231" width="412" height="68" rx="3" fill="#051c2c"/>
+          <text x="26" y="251" font-size="10" font-weight="800" fill="#5eead4">UNBROKEN ACCOUNTABILITY（最後まで途切れない説明責任）</text>
+          <text x="26" y="270" font-size="10.5" font-weight="700" fill="#ffffff">✓ 根拠回復でも義務は消えず、権限者の完了手続きまで追跡</text>
+          <text x="26" y="287" font-size="10.5" font-weight="700" fill="#ffffff">✓ PASS・未解決義務ゼロ・必要な現場記録が揃えば完了可</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 02. Four Pillars of Complete Accountability -->
+    <section class="deck-section">
+      <span class="section-eyebrow">02. Executive Summary — Four Pillars</span>
+      <h2 class="action-title">保証の生成から責任の完了までをつなぐ4つの数理的機構</h2>
+      <p class="section-lead">
+        保証の意味を保ちながら、必要な観測・判断・責任を一貫して管理する数理構成です。
+      </p>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-top">
+              <span class="pillar-num">PILLAR 01</span>
+              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </div>
+            <div class="pillar-title">未来の判断を変える違いだけを抽出</div>
+            <div class="pillar-desc">将来の応答を区別する必要がある情報だけを保持し、条件が揃えば厳密に有限化します。具体例では16状態（4ビット）で実現しています。</div>
+          </div>
+          <span class="pillar-tag">finite_realizer_iff</span>
+        </div>
+
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-top">
+              <span class="pillar-num">PILLAR 02</span>
+              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+              </svg>
+            </div>
+            <div class="pillar-title">保証目的から必要な観測を逆算</div>
+            <div class="pillar-desc">判断の原点を保ち、同じ残余拘束から基準に応じた必要十分な入力条件を導出。規則の変更時には旧保証を再検証します。</div>
+          </div>
+          <span class="pillar-tag">beacon_cyber_window_exact</span>
+        </div>
+
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-top">
+              <span class="pillar-num">PILLAR 03</span>
+              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+            </div>
+            <div class="pillar-title">数値が回復しても責任のバトンを落とさない</div>
+            <div class="pillar-desc">証拠失効で点灯した確認義務は、後から証拠が回復してPASSに戻っても、有権限者の完了手続きまで消えません。</div>
+          </div>
+          <span class="pillar-tag">control_drop_requires_close</span>
+        </div>
+
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-top">
+              <span class="pillar-num">PILLAR 04</span>
+              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <div class="pillar-title">保証が成立しても、業務完了は別に判断する</div>
+            <div class="pillar-desc">現行基準へのPASS、未解決義務ゼロ、帰属・権限・承認・真正性・実行・効果・資源の7種の有効な記録を最終確定の条件とします。</div>
+          </div>
+          <span class="pillar-tag">receive_beacon / finalizable</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. EXHIBIT 1 — End-to-End Architecture & Two-Tier Memory Separation -->
+    <section class="deck-section">
+      <span class="section-eyebrow">03. Architectural Blueprint</span>
+      <h2 class="action-title">将来の保証判断に必要な情報だけを有限化し、責任来歴は別に保持する</h2>
+
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <div class="exhibit-meta">
+            <span class="exhibit-label">EXHIBIT 1 — TWO-TIER ARCHITECTURE</span>
+            <span class="exhibit-badge">Concrete Model: Fin 16 × Lineage Archive</span>
+          </div>
+          <div class="exhibit-action-title">有限オンライン制御と外部来歴台帳の二層分離（16状態の具体的な形式検証モデル）</div>
+        </div>
+
+        <svg viewBox="0 0 920 345" role="img" aria-label="二層分離アーキテクチャ図">
+          <defs>
+            <marker id="ex1-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2c59"/>
+            </marker>
+            <marker id="ex1-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#007a78"/>
+            </marker>
+            <marker id="ex1-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+            </marker>
+          </defs>
+
+          <!-- Tier 1 Swimlane -->
+          <rect x="10" y="10" width="900" height="145" rx="4" fill="#f0fdfa" stroke="#007a78" stroke-width="1.5"/>
+          <rect x="10" y="10" width="185" height="24" rx="2" fill="#007a78"/>
+          <text x="102" y="26" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">TIER 1: オンライン判定層（有限）</text>
+          <text x="895" y="26" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">具体例：16状態（4ビット）の厳密な有限実現</text>
+
+          <!-- Node 1.1 -->
+          <rect x="26" y="46" width="245" height="94" rx="3" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="148" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051c2c">1. Beacon 定量残余評価</text>
+          <text x="38" y="85" font-size="10" fill="#334155">• 確定定数 D ≈ 38.3T, C ≈ 6.3T (ρ ≈ 0.165)</text>
+          <text x="38" y="101" font-size="10" fill="#334155">• 残差上界 ‖x_{t+1} - d c_t e_0‖_∞ &lt; d/2</text>
+          <text x="38" y="117" font-size="10" font-weight="700" fill="#007a78">• 閾値に応じた必要十分入力条件を導出</text>
+          <text x="38" y="132" font-size="9" font-family="monospace" fill="#64748b">beacon_cyber_window_exact</text>
+
+          <line x1="271" y1="93" x2="318" y2="93" stroke="#007a78" stroke-width="2" marker-end="url(#ex1-teal)"/>
+
+          <!-- Node 1.2 -->
+          <rect x="324" y="46" width="255" height="94" rx="3" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="451" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051c2c">2. 4値証拠評価器（撤回対応）</text>
+          <text x="336" y="85" font-size="10" fill="#334155">• 整合世界の存在性から4値を厳密判定</text>
+          <text x="336" y="101" font-size="10" fill="#334155">• PASS / FAIL / HOLD / INCONSISTENT</text>
+          <text x="336" y="117" font-size="10" font-weight="700" fill="#007a78">• 極小支持族で全撤回パターンの判定を再構成</text>
+          <text x="336" y="132" font-size="9" font-family="monospace" fill="#64748b">four_verdicts_from_supports</text>
+
+          <line x1="579" y1="93" x2="626" y2="93" stroke="#007a78" stroke-width="2" marker-end="url(#ex1-teal)"/>
+
+          <!-- Node 1.3 -->
+          <rect x="632" y="46" width="262" height="94" rx="3" fill="#051c2c"/>
+          <text x="763" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5eead4">3. controlRealizer (Fin 16)</text>
+          <text x="644" y="85" font-size="10" fill="#f8fafc">• 4ビット符号：(直接証拠, 代替証拠, ラッチ, 担当)</text>
+          <text x="644" y="101" font-size="10" fill="#f8fafc">• 無限の経過カウンタは出力不変のため省略</text>
+          <text x="644" y="117" font-size="10" font-weight="700" fill="#5eead4">• 本モデルの制御状態は16通り</text>
+          <text x="644" y="132" font-size="9" font-family="monospace" fill="#94a3b8">nuisance_irrelevant / finite_realizer_iff</text>
+
+          <!-- Vertical Bridge Arrows between Tier 1 and Tier 2 -->
+          <line x1="451" y1="140" x2="451" y2="184" stroke="#b45309" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#ex1-amber)"/>
+          <rect x="332" y="152" width="238" height="22" rx="11" fill="#fffbeb" stroke="#b45309"/>
+          <text x="451" y="166" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">非PASS（HOLD等）発生時に義務を自動登録</text>
+
+          <!-- Tier 2 Swimlane -->
+          <rect x="10" y="190" width="900" height="145" rx="4" fill="#f8fafc" stroke="#0f2c59" stroke-width="1.5"/>
+          <rect x="10" y="190" width="215" height="24" rx="2" fill="#0f2c59"/>
+          <text x="117" y="206" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">TIER 2: 外部責任来歴台帳（不変アーカイブ）</text>
+          <text x="895" y="206" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f2c59">無損失符号化・世代継承・7資格ゲート検証</text>
+
+          <!-- Node 2.1 -->
+          <rect x="26" y="226" width="262" height="94" rx="3" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="157" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051c2c">1. 無損失束縛と義務登録（enroll）</text>
+          <text x="38" y="265" font-size="10" fill="#334155">• 起源・対象・規則・世代を単射符号化</text>
+          <text x="38" y="281" font-size="10" fill="#334155">• 異なる文脈が台帳上で混同されるのを防止</text>
+          <text x="38" y="297" font-size="10" font-weight="700" fill="#0f2c59">• 非PASS境界で義務を自動発行・紐付け</text>
+          <text x="38" y="312" font-size="9" font-family="monospace" fill="#64748b">dutyFor_injective / enroll</text>
+
+          <line x1="288" y1="273" x2="328" y2="273" stroke="#0f2c59" stroke-width="2" marker-end="url(#ex1-navy)"/>
+
+          <!-- Node 2.2 -->
+          <rect x="334" y="226" width="262" height="94" rx="3" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
+          <text x="465" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#051c2c">2. 世代継承と合流追跡（Run）</text>
+          <text x="346" y="265" font-size="10" fill="#334155">• 担当者移管（transfer）や分割・合流を経ても</text>
+          <text x="354" y="280" font-size="10" fill="#334155">元の発生源（source）への追跡経路を保持</text>
+          <text x="346" y="297" font-size="10" font-weight="700" fill="#991b1b">• 証拠回復だけでは義務は消滅しない</text>
+          <text x="346" y="312" font-size="9" font-family="monospace" fill="#64748b">run_guarantee_responsibility</text>
+
+          <line x1="596" y1="273" x2="636" y2="273" stroke="#0f2c59" stroke-width="2" marker-end="url(#ex1-navy)"/>
+
+          <!-- Node 2.3 -->
+          <rect x="642" y="226" width="252" height="94" rx="3" fill="#ffffff" stroke="#007a78" stroke-width="1.5"/>
+          <text x="768" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#007a78">3. 7資格ゲートと最終確定</text>
+          <text x="654" y="265" font-size="10" fill="#334155">• 現行PASS ＋ 未解決義務ゼロが前提</text>
+          <text x="654" y="281" font-size="10" fill="#334155">• 帰属・権限・承認・真正性・実行・効果・資源</text>
+          <text x="654" y="297" font-size="10" font-weight="700" fill="#051c2c">• 7種すべて具備時のみ最終完了を許可</text>
+          <text x="654" y="312" font-size="9" font-family="monospace" fill="#64748b">finalizable / receive_beacon</text>
+        </svg>
+
+        <div class="exhibit-footnote">
+          <strong>注記・検証境界：</strong> 一般定理（<code>finite_realizer_iff</code>）は、区別すべき将来応答が有限個であり、観測がそれらを混同しない場合に、厳密な有限実現が存在することを示します。16状態は固定の数値ルール・一つの確認義務の範囲・二人の担当者を持つ具体例で、任意の保証が4ビットで実現できるという主張ではありません。外部アーカイブ（<code>ControlTrace</code> / <code>Run</code>）の総容量も有限とは限りません（<code>README.md §3, §6</code>）。
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. EXHIBIT 2 — 4-Valued Epistemic Matrix & Hysteresis of Responsibility -->
+    <section class="deck-section">
+      <span class="section-eyebrow">04. Epistemic Rigor &amp; Hysteresis</span>
+      <h2 class="action-title">証拠の回復だけでは義務は消えない――4値判定と義務ラッチの非対称性が「責任の蒸発」を防ぐ</h2>
+
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <div class="exhibit-meta">
+            <span class="exhibit-label">EXHIBIT 2 — EPISTEMIC MATRIX &amp; LIFECYCLE HYSTERESIS</span>
+            <span class="exhibit-badge">pass_iff / controlScenarioTrace</span>
+          </div>
+          <div class="exhibit-action-title">左：空集合誤合格を塞ぐ4値判定表 ／ 右：証拠回復（Step 4）でも義務が消えない非対称挙動</div>
+        </div>
+
+        <div class="dual-exhibit-grid">
+          <!-- Left SVG: 2x2 Epistemic Matrix -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">A. 整合世界の存在性に基づく4値判定マトリクス</div>
+            <svg viewBox="0 0 380 285" role="img" aria-label="4値判定マトリクス図">
+              <!-- Axis Headers -->
+              <text x="235" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#051c2c">違反世界（Bad World）の整合可能性</text>
+              <text x="165" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#007a78">排除済み（false）</text>
+              <text x="305" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">残存する（true）</text>
+
+              <text x="22" y="165" text-anchor="middle" font-size="10.5" font-weight="800" fill="#051c2c" transform="rotate(-90, 22, 165)">適合世界（Good World）の存在</text>
+              <text x="58" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#007a78">存在する</text>
+              <text x="58" y="116" text-anchor="middle" font-size="9.5" fill="#64748b">(true)</text>
+              <text x="58" y="212" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">存在しない</text>
+              <text x="58" y="226" text-anchor="middle" font-size="9.5" fill="#64748b">(false)</text>
+
+              <!-- Cell (true, false) -> PASS -->
+              <rect x="98" y="50" width="134" height="104" rx="3" fill="#f0fdfa" stroke="#007a78" stroke-width="2"/>
+              <text x="165" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#007a78">PASS（適合）</text>
+              <text x="165" y="98" text-anchor="middle" font-size="9.5" fill="#115e59">適合世界が1つ以上あり、</text>
+              <text x="165" y="112" text-anchor="middle" font-size="9.5" fill="#115e59">かつ全違反世界を排除</text>
+              <text x="165" y="138" text-anchor="middle" font-size="9" font-weight="700" fill="#051c2c">→ 保証判定は適合</text>
+
+              <!-- Cell (true, true) -> HOLD -->
+              <rect x="238" y="50" width="134" height="104" rx="3" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="305" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">HOLD（保留）</text>
+              <text x="305" y="98" text-anchor="middle" font-size="9.5" fill="#78350f">証拠不足や撤回により</text>
+              <text x="305" y="112" text-anchor="middle" font-size="9.5" fill="#78350f">適合・違反の双方が残存</text>
+              <text x="305" y="138" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">→ 確認義務を自動登録</text>
+
+              <!-- Cell (false, false) -> INCONSISTENT -->
+              <rect x="98" y="160" width="134" height="104" rx="3" fill="#fef2f2" stroke="#991b1b" stroke-width="1.8"/>
+              <text x="165" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">INCONSISTENT</text>
+              <text x="165" y="204" text-anchor="middle" font-size="9.5" fill="#7f1d1d">証拠同士が矛盾（空集合）。</text>
+              <text x="165" y="218" text-anchor="middle" font-size="9.5" fill="#7f1d1d">「反例なし」と誤認して</text>
+              <text x="165" y="232" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">PASSになる抜け穴を遮断</text>
+              <text x="165" y="251" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#991b1b">evidence_hits_iff</text>
+
+              <!-- Cell (false, true) -> FAIL -->
+              <rect x="238" y="160" width="134" height="104" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+              <text x="305" y="188" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">FAIL（不適合）</text>
+              <text x="305" y="208" text-anchor="middle" font-size="9.5" fill="#475569">全整合世界が違反。</text>
+              <text x="305" y="222" text-anchor="middle" font-size="9.5" fill="#475569">基準未達が確定</text>
+              <text x="305" y="248" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">→ 是正・確認義務を登録</text>
+            </svg>
+          </div>
+
+          <!-- Right SVG: 7-Step Lifecycle Hysteresis Chart -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">B. 7ステップ実行履歴における判定推移と責任ラッチの非対称性</div>
+            <svg viewBox="0 0 470 285" role="img" aria-label="7ステップの判定推移と義務ラッチの履歴チャート">
+              <!-- Grid Columns for Steps 0..7 -->
+              <line x1="75" y1="35" x2="75" y2="245" stroke="#cbd5e1"/>
+              <line x1="75" y1="125" x2="455" y2="125" stroke="#e2e8f0" stroke-width="1.5"/>
+              <line x1="75" y1="230" x2="455" y2="230" stroke="#94a3b8" stroke-width="1.5"/>
+
+              <!-- Step 4 Highlight Band -->
+              <rect x="242" y="35" width="46" height="195" fill="#fffbeb"/>
+              <text x="265" y="26" text-anchor="middle" font-size="8.5" font-weight="800" fill="#b45309">証拠回復!</text>
+
+              <!-- Y-Axis Labels -->
+              <text x="68" y="56" text-anchor="end" font-size="9.5" font-weight="800" fill="#007a78">PASS</text>
+              <text x="68" y="106" text-anchor="end" font-size="9.5" font-weight="800" fill="#b45309">HOLD</text>
+              <text x="36" y="80" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b" transform="rotate(-90, 36, 80)">数値判定</text>
+
+              <text x="68" y="156" text-anchor="end" font-size="9.5" font-weight="800" fill="#991b1b">ON (義務)</text>
+              <text x="68" y="212" text-anchor="end" font-size="9.5" font-weight="800" fill="#64748b">OFF</text>
+              <text x="36" y="184" text-anchor="middle" font-size="9" font-weight="700" fill="#64748b" transform="rotate(-90, 36, 184)">責任ラッチ</text>
+
+              <!-- Top Step Line: Verdict (0:PASS, 1:PASS, 2:HOLD, 3:HOLD, 4:PASS, 5:PASS, 6:PASS, 7:PASS) -->
+              <polyline fill="none" stroke="#007a78" stroke-width="2.6"
+                points="85,52 175,52 175,102 265,102 265,52 440,52"/>
+              <circle cx="85" cy="52" r="3.5" fill="#007a78"/>
+              <circle cx="130" cy="52" r="3.5" fill="#007a78"/>
+              <circle cx="175" cy="102" r="4" fill="#b45309"/>
+              <circle cx="220" cy="102" r="3.5" fill="#b45309"/>
+              <circle cx="265" cy="52" r="4.5" fill="#007a78"/>
+              <circle cx="310" cy="52" r="3.5" fill="#007a78"/>
+              <circle cx="355" cy="52" r="3.5" fill="#007a78"/>
+              <circle cx="400" cy="52" r="3.5" fill="#007a78"/>
+
+              <!-- Bottom Step Line: Duty Latch (0:OFF, 1:OFF, 2:ON, 3:ON, 4:ON, 5:ON, 6:ON, 7:OFF) -->
+              <polyline fill="none" stroke="#991b1b" stroke-width="2.6"
+                points="85,208 175,208 175,152 400,152 400,208 440,208"/>
+              <circle cx="85" cy="208" r="3.5" fill="#64748b"/>
+              <circle cx="130" cy="208" r="3.5" fill="#64748b"/>
+              <circle cx="175" cy="152" r="4" fill="#991b1b"/>
+              <circle cx="220" cy="152" r="3.5" fill="#991b1b"/>
+              <circle cx="265" cy="152" r="4.5" fill="#991b1b"/>
+              <circle cx="310" cy="152" r="3.5" fill="#991b1b"/>
+              <circle cx="355" cy="152" r="3.5" fill="#991b1b"/>
+              <circle cx="400" cy="208" r="4.5" fill="#051c2c"/>
+
+              <!-- Callout Box at Step 4 -->
+              <rect x="200" y="168" width="168" height="32" rx="2" fill="#fef2f2" stroke="#991b1b"/>
+              <text x="284" y="182" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">PASS回復後もラッチはON維持</text>
+              <text x="284" y="194" text-anchor="middle" font-size="8" fill="#7f1d1d">無権限・旧担当の完了操作も拒否</text>
+
+              <!-- Callout at Step 7 -->
+              <text x="400" y="223" text-anchor="middle" font-size="8" font-weight="800" fill="#051c2c">権限者クローズでOFF</text>
+
+              <!-- X-Axis Labels -->
+              <text x="85" y="246" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S0</text>
+              <text x="130" y="246" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S1</text>
+              <text x="175" y="246" text-anchor="middle" font-size="9" font-weight="800" fill="#b45309">S2</text>
+              <text x="220" y="246" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S3</text>
+              <text x="265" y="246" text-anchor="middle" font-size="9" font-weight="800" fill="#007a78">S4</text>
+              <text x="310" y="246" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S5</text>
+              <text x="355" y="246" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">S6</text>
+              <text x="400" y="246" text-anchor="middle" font-size="9" font-weight="800" fill="#051c2c">S7</text>
+
+              <text x="265" y="268" text-anchor="middle" font-size="9" fill="#64748b">S0:初期 → S1:直接失効 → S2:代替失効 → S3:移管 → S4:回復 → S5-6:不正完了拒否 → S7:正規完了</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="exhibit-footnote">
+          <strong>図の読み方：</strong> 右図の Step 2 で2つの独立証拠がともに失効すると <code>HOLD</code> と同時に責任ラッチが点灯します。Step 4 で証拠が再取得されて数値判定は <code>PASS</code> に戻りますが、責任ラッチは消えず、Step 5（無権限）・Step 6（旧担当者）の完了操作を退け、Step 7（権限者による正規クローズ）で初めて消灯します。
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. EXHIBIT 3 — Information Compression Frontier & Rule-Shift Protection -->
+    <section class="deck-section">
+      <span class="section-eyebrow">05. Compression Frontier &amp; Rule Evolution</span>
+      <h2 class="action-title">何を捨ててよく、何を残すべきかの境界線が、基準改定時の旧合格証の悪用を遮断する</h2>
+
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <div class="exhibit-meta">
+            <span class="exhibit-label">EXHIBIT 3 — INFORMATION LIMITS &amp; RULE-SHIFT GUARD</span>
+            <span class="exhibit-badge">nuisance_irrelevant / rule_change_requires_recheck</span>
+          </div>
+          <div class="exhibit-action-title">左：有限実現の可否を分ける情報境界 ／ 右：許容閾値の厳格化に伴う旧パケット自動拒否</div>
+        </div>
+
+        <div class="dual-exhibit-grid equal">
+          <!-- Left SVG: 2x2 Information Compression Frontier -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">A. 情報の保存境界マトリクス（何が有限圧縮でき、何が破綻するか）</div>
+            <svg viewBox="0 0 420 275" role="img" aria-label="情報保存境界マトリクス">
+              <text x="245" y="18" text-anchor="middle" font-size="10" font-weight="800" fill="#051c2c">将来の判断・証拠撤回後の答えへの影響</text>
+              <text x="165" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">影響なし（不変）</text>
+              <text x="325" y="36" text-anchor="middle" font-size="9.5" font-weight="700" fill="#007a78">答えが分岐する</text>
+
+              <text x="18" y="155" text-anchor="middle" font-size="10" font-weight="800" fill="#051c2c" transform="rotate(-90, 18, 155)">区別すべき状態数の規模</text>
+              <text x="52" y="95" text-anchor="middle" font-size="9.5" font-weight="700" fill="#051c2c">有限個</text>
+              <text x="52" y="108" text-anchor="middle" font-size="8.5" fill="#64748b">(FiniteIndex)</text>
+              <text x="52" y="202" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">無限個</text>
+              <text x="52" y="215" text-anchor="middle" font-size="8.5" fill="#64748b">(Infinite)</text>
+
+              <!-- Q1: Finite & Irrelevant -> Safely Discard -->
+              <rect x="90" y="45" width="150" height="100" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="165" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#007a78">安全に破棄・圧縮可能</text>
+              <text x="165" y="86" text-anchor="middle" font-size="9" fill="#334155">単なる経過ステップ数など、</text>
+              <text x="165" y="100" text-anchor="middle" font-size="9" fill="#334155">将来の答えを変えない履歴</text>
+              <text x="165" y="128" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#007a78">nuisance_irrelevant</text>
+
+              <!-- Q2: Finite & Relevant -> Must Retain -->
+              <rect x="248" y="45" width="158" height="100" rx="3" fill="#f0fdfa" stroke="#007a78" stroke-width="2"/>
+              <text x="327" y="68" text-anchor="middle" font-size="10.5" font-weight="800" fill="#051c2c">有限符号に必ず保持</text>
+              <text x="327" y="86" text-anchor="middle" font-size="9" fill="#115e59">証拠撤回で答えが割れる出自</text>
+              <text x="327" y="100" text-anchor="middle" font-size="9" fill="#115e59">や起源（Origin）の区別</text>
+              <text x="327" y="128" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#051c2c">origin_blind_impossible</text>
+
+              <!-- Q3: Infinite & Irrelevant -> Quotient to Finite -->
+              <rect x="90" y="153" width="150" height="100" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+              <text x="165" y="176" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f2c59">同値類で有限化</text>
+              <text x="165" y="194" text-anchor="middle" font-size="9" fill="#334155">無制限カウンタ付きの系も</text>
+              <text x="165" y="208" text-anchor="middle" font-size="9" fill="#334155">具体例：4・16状態へ有限化</text>
+              <text x="165" y="236" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#0f2c59">finite_nuisance_realization</text>
+
+              <!-- Q4: Infinite & Relevant -> External Archive -->
+              <rect x="248" y="153" width="158" height="100" rx="3" fill="#fef2f2" stroke="#991b1b" stroke-width="1.5"/>
+              <text x="327" y="176" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991b1b">有限メモリ実装は不可能</text>
+              <text x="327" y="194" text-anchor="middle" font-size="9" fill="#7f1d1d">任意キーの無制限事後照会は</text>
+              <text x="327" y="208" text-anchor="middle" font-size="9" fill="#7f1d1d">外部台帳（Archive）へ委譲</text>
+              <text x="327" y="236" text-anchor="middle" font-size="8.5" font-family="monospace" fill="#991b1b">archive_no_finite_realizer</text>
+            </svg>
+          </div>
+
+          <!-- Right SVG: Rule Tightening & Packet Rejection -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">B. 同じ証拠（c₀ ≤ 1）での基準厳格化と旧パケット遮断</div>
+            <svg viewBox="0 0 420 275" role="img" aria-label="基準厳格化による判定変化と旧パケット拒否の図">
+              <!-- Number line representing ||x_{t+1}||_∞ in units of d -->
+              <text x="210" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#051c2c">次期状態ノルム上界 ‖x_{t+1}‖_∞ の比較（単位：d）</text>
+
+              <!-- Scale Axis -->
+              <line x1="40" y1="88" x2="385" y2="88" stroke="#64748b" stroke-width="2"/>
+              <line x1="40" y1="82" x2="40" y2="94" stroke="#64748b" stroke-width="1.5"/>
+              <text x="40" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">0</text>
+
+              <line x1="150" y1="80" x2="150" y2="96" stroke="#991b1b" stroke-width="2"/>
+              <text x="150" y="110" text-anchor="middle" font-size="9.5" font-weight="800" fill="#991b1b">0.5d (d/2)</text>
+              <text x="150" y="72" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">厳格化後の閾値</text>
+
+              <line x1="340" y1="80" x2="340" y2="96" stroke="#007a78" stroke-width="2"/>
+              <text x="340" y="110" text-anchor="middle" font-size="9.5" font-weight="800" fill="#007a78">1.5d (3d/2)</text>
+              <text x="340" y="72" text-anchor="middle" font-size="8.5" font-weight="800" fill="#007a78">標準ルールの閾値</text>
+
+              <!-- Guaranteed Range Bar for c0 = 1 -->
+              <rect x="40" y="45" width="300" height="16" rx="2" fill="#0f2c59" opacity="0.88"/>
+              <text x="190" y="56" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">証拠 c₀ ≤ 1 の保証範囲：‖x_{t+1}‖_∞ ≤ 3d/2</text>
+
+              <!-- Comparison Boxes -->
+              <rect x="22" y="128" width="182" height="132" rx="3" fill="#f0fdfa" stroke="#007a78" stroke-width="1.5"/>
+              <text x="113" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#007a78">1. 標準ルール（閾値 3d/2）</text>
+              <text x="32" y="168" font-size="9.2" fill="#334155">• 保証範囲が 1.5d 以内に収まる</text>
+              <text x="32" y="185" font-size="9.2" fill="#334155">• 判定：PASS（適合確定）</text>
+              <text x="32" y="202" font-size="9.2" fill="#334155">• 旧パケット（broadBinding）有効</text>
+              <text x="113" y="246" text-anchor="middle" font-size="8.2" font-family="monospace" fill="#007a78">beacon_cyber_window_exact</text>
+
+              <rect x="216" y="128" width="182" height="132" rx="3" fill="#fef2f2" stroke="#991b1b" stroke-width="1.5"/>
+              <text x="307" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991b1b">2. 厳格化後（閾値 d/2）</text>
+              <text x="226" y="168" font-size="9.2" fill="#334155">• 保証範囲が 0.5d を超過し得る</text>
+              <text x="226" y="185" font-size="9.2" font-weight="700" fill="#b45309">• 判定：HOLD へ自動降格</text>
+              <text x="226" y="202" font-size="9.2" font-weight="700" fill="#991b1b">• 旧合格パケットは即座に拒否</text>
+              <text x="307" y="246" text-anchor="middle" font-size="8.2" font-family="monospace" fill="#991b1b">old_rule_packet_rejected</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="exhibit-footnote">
+          <strong>注記・検証境界：</strong> 同じ証拠が $c_0 \le 1$ を示していても、規則が $3d/2$ から $d/2$ へ改定されると、必要十分条件は $c_t \le 1$ から $c_t = 0$ へ切り替わります。現行証拠では $c_0 = 0$ と $c_0 = 1$ の双方が残るため、厳格化後の判定はHOLDです（実際に $c_0 = 1$ と確定していればFAIL）。受領側は現行文脈（<code>strictBinding</code>）でパケットを再検証し、旧文脈のパケットを拒否します。
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. EXHIBIT 4 — Interactive Verification Lab -->
+    <section class="deck-section">
+      <span class="section-eyebrow">06. Interactive Verification Lab</span>
+      <h2 class="action-title">形式検証済みの数理モデルの挙動をブラウザ上で体験する</h2>
+      <p class="section-lead">
+        <code>BeaconFiniteClosure.lean</code> の具体例をもとに、Lab Aは定義済みの状態遷移を再生し、Lab Bは最終確定条件を簡略化したJavaScriptで体験できます。Leanそのものを実行する検証器ではありません。
+      </p>
+
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <div class="exhibit-meta">
+            <span class="exhibit-label">EXHIBIT 4 — EXECUTABLE MODEL SANDBOX</span>
+            <span class="exhibit-badge">Illustrative Interactive Model</span>
+          </div>
+          <div class="exhibit-action-title">2つの体験モードで「責任ラッチの持続性」と「最終確定条件」を確認する</div>
+        </div>
+
+        <div class="lab-tabs">
+          <button type="button" class="lab-tab active" data-tab="lab-a">Lab A：7ステップ責任追跡シミュレーター（controlScenarioTrace）</button>
+          <button type="button" class="lab-tab" data-tab="lab-b">Lab B：基準厳格化と最終確定条件（receive_beacon）</button>
+        </div>
+
+        <!-- Lab A Pane -->
+        <div class="lab-pane active" id="lab-a">
+          <div class="sim-toolbar">
+            <div class="btn-group">
+              <button type="button" class="sim-btn" id="btn-prev">← 前のステップ</button>
+              <button type="button" class="sim-btn primary" id="btn-next">次のステップ →</button>
+              <button type="button" class="sim-btn" id="btn-play">▶ 自動再生</button>
+            </div>
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--navy-deep);">
+              現在位置：<span id="step-indicator">Step 0 / 7（初期状態）</span>
+            </div>
+          </div>
+
+          <div class="timeline-track" id="timeline-track"></div>
+
+          <div class="state-dashboard">
+            <div class="metric-card">
+              <span class="metric-label">具体例の4ビット符号（Fin 16）</span>
+              <div class="metric-value" id="val-code">1100₂ (Code: 12)</div>
+              <div class="metric-sub">経過ステップ数などのノイズは状態から除外</div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">有効な独立証拠（直接 / 代替）</span>
+              <div class="metric-value" id="val-evidence">直接: 有効 / 代替: 有効</div>
+              <div class="metric-sub" id="sub-evidence">2系統の独立証拠が物理主張を裏付け</div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">現在の4値判定（controlVerdict）</span>
+              <div class="metric-value" id="val-verdict"><span class="badge badge-pass">PASS（適合）</span></div>
+              <div class="metric-sub" id="sub-verdict">全整合世界で安全基準を充足</div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">責任ラッチと現在担当者</span>
+              <div class="metric-value" id="val-duty"><span class="badge badge-neutral">OFF（義務なし）</span></div>
+              <div class="metric-sub" id="sub-duty">現在担当者：owner-A</div>
+            </div>
+          </div>
+
+          <div class="sim-explanation" id="sim-explanation">
+            <div class="sim-exp-title" id="exp-title">初期状態：2つの独立証拠が揃っており、未完了の責任義務はない</div>
+            <div class="sim-exp-body" id="exp-body">
+              直接観測証拠と代替証拠の双方が有効なため、システムは PASS を返します。まだ一度も保留（HOLD）が発生していないため、責任ラッチは OFF です。
+            </div>
+            <div class="sim-exp-thm" id="exp-thm">対応する Lean 4 定理：<code>control_pass_sound / controlRealizer</code></div>
+          </div>
+        </div>
+
+        <!-- Lab B Pane -->
+        <div class="lab-pane" id="lab-b">
+          <div class="lab-b-grid">
+            <div class="control-panel">
+              <h4>1. 運用境界・パケット・義務・7資格記録の条件設定</h4>
+
+              <div style="margin-bottom: 0.85rem;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); display: block; margin-bottom: 0.35rem;">
+                  現在の安全基準（証拠は $c_0 \le 1$ に固定）：
+                </span>
+                <div class="btn-group">
+                  <button type="button" class="sim-btn teal-active" id="btn-rule-broad">標準ルール（許容上界 3d/2）</button>
+                  <button type="button" class="sim-btn" id="btn-rule-strict">厳格化ルール（許容上界 d/2）</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 0.85rem;">
+                <label class="cred-item" style="background: #f8fafc;">
+                  <input type="checkbox" id="chk-packet-match" checked />
+                  <span>パケットが現行の文脈・証拠・再計算した判定と一致</span>
+                </label>
+              </div>
+
+              <div style="margin-bottom: 0.85rem;">
+                <label class="cred-item" style="background: #f8fafc;">
+                  <input type="checkbox" id="chk-duties-clear" checked />
+                  <span>未解決義務がゼロ（必要な正規完了手続き済み）</span>
+                </label>
+              </div>
+
+              <div>
+                <span style="font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); display: block;">
+                  7種の必須現場資格記録（現行文脈・有効性・信頼性・表明を満たすと仮定）：
+                </span>
+                <div class="cred-grid" id="cred-grid">
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 1. 帰属 (attribution)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 2. 権限 (authority)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 3. 承認 (approval)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 4. 真正性 (authenticity)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 5. 実行 (execution)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 6. 効果 (effect)</label>
+                  <label class="cred-item"><input type="checkbox" class="cred-chk" checked /> 7. 資源 (resource)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="gate-result-box">
+              <div>
+                <h4 style="font-size: 0.88rem; font-weight: 700; color: var(--navy-deep); margin-bottom: 0.65rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border-strong);">
+                  2. 簡略モデルの判定結果（verify / finalizable）
+                </h4>
+
+                <div class="gate-row">
+                  <span>逆算される必要十分入力条件</span>
+                  <strong id="lb-cond" style="color: var(--teal);">$c_t \le 1$</strong>
+                </div>
+                <div class="gate-row">
+                  <span>現在の証拠判定（<code>review</code>）</span>
+                  <span id="lb-verdict"><span class="badge badge-pass">PASS</span></span>
+                </div>
+                <div class="gate-row">
+                  <span>パケット受領検証（<code>verify</code>）</span>
+                  <span id="lb-verify"><span class="badge badge-pass">TRUE（受領可）</span></span>
+                </div>
+                <div class="gate-row">
+                  <span>7資格ゲート充足（<code>ready g</code>）</span>
+                  <span id="lb-ready"><span class="badge badge-pass">7 / 7 完備</span></span>
+                </div>
+                <div class="gate-row">
+                  <span>未解決義務（<code>e.duties</code>）</span>
+                  <span id="lb-duties"><span class="badge badge-pass">ゼロ</span></span>
+                </div>
+                <div class="gate-row">
+                  <span>最終業務確定（受領・<code>finalizable</code>）</span>
+                  <span id="lb-final"><span class="badge badge-pass">PERMITTED（最終確定可）</span></span>
+                </div>
+              </div>
+
+              <div class="sim-explanation" id="lb-note" style="margin-top: 0.9rem;">
+                <div class="sim-exp-title" id="lb-note-title">すべての条件が揃い、第三者検証可能な形で業務を完了できます</div>
+                <div class="sim-exp-body" id="lb-note-body">
+                  現行PASS、パケットの一致、未解決義務ゼロ、7種の有効な現場資格記録という条件が揃っています。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="exhibit-footnote"><strong>体験モデルの境界：</strong> Lab Aの16状態モデルは固定ルールの具体例です。Lab Bは別の規則変更例と最終確定の条件を簡略化したもので、パケットの再発行や資格記録・義務完了の正当性そのものを検証しません。各チェックは必要な条件が外部で確認済みであることを表します。厳密な定義・証明は公開Leanを参照してください。</div>
+      </div>
+    </section>
+
+    <!-- 07. EXHIBIT 5 — Positioning Against 23 Prior Theories (Harvey Ball Matrix) -->
+    <section class="deck-section">
+      <span class="section-eyebrow">07. Research Positioning (23 Primary References)</span>
+      <h2 class="action-title">調査した先行研究の範囲では、観測導出から義務完了まで同じ意味を保つ一貫した数理構成は確認されていない</h2>
+
+      <p class="section-lead">調査した23文献における公表済みの構成範囲を比較したものであり、各研究の能力や優劣を評価する表ではありません。</p>
+      <div class="exhibit">
+        <div class="exhibit-header">
+          <div class="exhibit-meta">
+            <span class="exhibit-label">EXHIBIT 5 — LITERATURE COMPARISON MATRIX</span>
+            <span class="exhibit-badge">Scoped Review of 23 Studies (README §8)</span>
+          </div>
+          <div class="exhibit-action-title">主要先行研究群と Beacon × 有限閉包 の統合範囲比較</div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="harvey-table">
+            <thead>
+              <tr>
+                <th>研究領域・代表フレームワーク</th>
+                <th>定量残余からの<br>必要観測逆算</th>
+                <th>証拠撤回時の<br>4値意味保存</th>
+                <th>実行可能な<br>有限状態実現</th>
+                <th>証拠回復後も<br>消えない義務追跡</th>
+                <th>機械検証済み<br>一貫証明鎖</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Myhill–Nerode / 完全抽象解釈</strong> [1, 2]<br><span style="font-size:0.75rem; color:var(--ink-muted);">状態同値性と最小有限実現</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+              </tr>
+              <tr>
+                <td><strong>ATMS / ABRV</strong> [3, 12, 23]<br><span style="font-size:0.75rem; color:var(--ink-muted);">仮定ベース真理値維持・4値実行時監視</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+              </tr>
+              <tr>
+                <td><strong>ModelPlex / Hypercontracts</strong> [5, 15, 17]<br><span style="font-size:0.75rem; color:var(--ink-muted);">定量的安全余裕・実行時監視合成</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+              </tr>
+              <tr>
+                <td><strong>RISU Series (Consequence / Reliance)</strong> [10, 13, 14, 22]<br><span style="font-size:0.75rem; color:var(--ink-muted);">行為境界の意味保存・証拠 qualified 安定性</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+              </tr>
+              <tr>
+                <td><strong>Proof-Carrying Contracts (PC²) / Audit Logic</strong> [7, 21]<br><span style="font-size:0.75rem; color:var(--ink-muted);">証明付き契約実行・組織間責任追跡</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg></td>
+              </tr>
+              <tr class="highlight-row">
+                <td><strong>Beacon × Finite Closure（本研究）</strong><br><span style="font-size:0.75rem; color:var(--teal-dark); font-weight:600;">定量残余→4値判定・撤回→有限実現→責任義務の保存</span></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#007a78"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#007a78"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#007a78"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#007a78"/></svg></td>
+                <td><svg class="hb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#007a78"/></svg></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="harvey-legend">
+          <span class="harvey-legend-item">
+            <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#0f2c59"/></svg>
+            <span><strong>●</strong> 調査文献で直接扱う・定式化または検証</span>
+          </span>
+          <span class="harvey-legend-item">
+            <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0f2c59" stroke-width="2"/><path d="M12 3 A9 9 0 0 0 12 21 Z" fill="#0f2c59"/></svg>
+            <span><strong>◐</strong> 関連・部分的要素を扱う（統合範囲が異なる）</span>
+          </span>
+          <span class="harvey-legend-item">
+            <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#94a3b8" stroke-width="2"/></svg>
+            <span><strong>○</strong> 主要対象外</span>
+          </span>
+        </div>
+
+        <div class="exhibit-footnote">
+          <strong>誠実な評価基準（README §8.1–8.3）：</strong> 上表は調査した23文献における「公表された統合構成の比較」であり、先行理論を高度に組み合わせることで等価な構成を作れる可能性（表現能力）を否定するものではありません。本研究の貢献は、これら全要素を同一の意味論のもとで一本の機械検証済み定理鎖として結合した点にあります。
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 08. Repository & Formal Verification Band -->
+  <section class="foundations-band" id="mathematical-foundations">
+    <div class="container">
+      <span class="section-eyebrow">08. Reproducible Verification &amp; Repositories</span>
+      <h2>この実証研究を支える数理基盤と検証実測値</h2>
+      <p class="band-desc">
+        すべての定義・定理・形式検証コードおよび独立診断スクリプトは、Lean 4.19.0（公理監査済み）と Python 3.11+ で完全に再現可能です。
+      </p>
+
+      <!-- 6-Card Verification Metrics Strip -->
+      <div class="metrics-strip">
+        <div class="verify-stat">
+          <span class="verify-stat-num">2,562</span>
+          <span class="verify-stat-label">カーネル安全宣言を全件公理監査済み</span>
+        </div>
+        <div class="verify-stat">
+          <span class="verify-stat-num">3 種のみ</span>
+          <span class="verify-stat-label">標準公理（propext / Choice / Quot）限定</span>
+        </div>
+        <div class="verify-stat">
+          <span class="verify-stat-num">337,032</span>
+          <span class="verify-stat-label">軌道ノードの有限数値診断を検証</span>
+        </div>
+        <div class="verify-stat">
+          <span class="verify-stat-num">157,464</span>
+          <span class="verify-stat-label">有限リアライザ報告写像の診断一致</span>
+        </div>
+        <div class="verify-stat">
+          <span class="verify-stat-num">32,768</span>
+          <span class="verify-stat-label">証拠支持・撤回評価の全件一致</span>
+        </div>
+        <div class="verify-stat">
+          <span class="verify-stat-num">11,488</span>
+          <span class="verify-stat-label">旧ルール・旧世代パケットの自動拒否検証</span>
+        </div>
+      </div>
+
+      <div class="repo-grid">
+        <!-- 1 (Primary) -->
+        <div class="repo-item primary-repo">
+          <div>
+            <span class="repo-domain">Beacon × 有限閉包 — 基礎数理体系（本資料の主対象）</span>
+            <div class="repo-q">有限の観測から保証を生成し、証拠失効から責任の完了までを一本の鎖でつなぐ数学的構造とは何か。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-foundations" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Mathematical Foundations
+            </a>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">責任OS — Responsibility OS</span>
+            <div class="repo-q">判断根拠・実行結果・責任を、環境変化や担当交代を越えてどのように維持するのか。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/responsibility-os-foundations" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Responsibility OS Foundations
+            </a>
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/responsibility-os-kernel" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Responsibility OS Kernel
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">保証の経済性 — Assurance Economics（姉妹ページ）</span>
+            <div class="repo-q">保証の質や正当な活動の自由を損なわず、保証管理の負担を抑制できる数理的条件とは何か。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-economics" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Mathematical Foundations of Assurance Economics
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="repo-item">
+          <div>
+            <span class="repo-domain">数理的独自性と独立創出の障壁</span>
+            <div class="repo-q">なぜ既存の数学や個別の保証技術を組み合わせるだけでは、一貫した数理体系の構築が容易ではないのか。</div>
+          </div>
+          <div class="repo-btn-group">
+            <a class="repo-btn" href="https://github.com/GhostDriftTheory/beacon-finite-closure-creation-barriers" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              Formal Foundations of Creation Barriers
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09. Technical Appendix -->
+  <div class="container">
+    <aside class="appendix" id="expert-notes">
+      <div class="appendix-intro">
+        <h2>Technical Appendix: 数理・形式検証・監査担当者向け補足</h2>
+        <p style="font-size: 0.87rem; margin-bottom: 0;">
+          公開単一ソース <code>BeaconFiniteClosure.lean</code>（Lean 4.19.0 / 依存コミット <code>911660d57f20ae9a38605120375b8ca58713a096</code> / SHA-256: <code>2355bf93...96568b5da</code>）の厳密仕様と証明境界です。
+        </p>
+      </div>
+
+      <details>
+        <summary>1. 中心定理と5セクション構成の定理マップ（BeaconFiniteClosure.lean）</summary>
+        <div class="details-content">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">セクション</th>
+                <th style="width: 32%;">代表的宣言</th>
+                <th style="width: 46%;">形式化された数理的内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>§1. 独立意味論と有限実現</strong></td>
+                <td><code>finite_realizer_iff</code><br><code>observable_finite_realizer_iff</code><br><code>separated_family_injects</code></td>
+                <td>将来応答プロファイル $P_s(w) = \operatorname{output}(\operatorname{run}(s, w))$ の同値性（<code>FutureEq</code>）に基づく有限実現の必要十分条件（<code>FiniteIndex m ∧ Separates m report</code>）、報告全域性の統合、分離プロファイル族の符号単射性。</td>
+              </tr>
+              <tr>
+                <td><strong>§2. Beacon窓と閾値分離</strong></td>
+                <td><code>beacon_window_bound</code><br><code>beacon_cyber_window_exact</code><br><code>beacon_cyber_zero_window_exact</code></td>
+                <td>固定定数 $D = 38\,307\,648\,433\,896, C = 6\,304\,775\,962\,688$（$\rho \approx 0.16458$）から残差上界 $\|x_{t+1} - d c_t e_0\|_\infty &lt; d/2$ を導出。保証閾値 $3d/2$ には $c_t \le 1$、厳格閾値 $d/2$ には $c_t = 0$ が必要十分であることを証明。</td>
+              </tr>
+              <tr>
+                <td><strong>§3. 4値証拠意味論と撤回</strong></td>
+                <td><code>pass_iff</code> / <code>evidence_hits_iff</code><br><code>withdrawal_semantics_iff</code><br><code>four_verdicts_from_supports</code></td>
+                <td><code>pass</code> / <code>fail</code> / <code>hold</code> / <code>inconsistent</code> の4値判定（空集合を誤合格にしない非空性要件）。有限カタログ上の包含極小支持族（<code>minimalSupports</code>）の反鎖性と全4判定の完全再構成。</td>
+              </tr>
+              <tr>
+                <td><strong>§4. ライフサイクルと資格ゲート</strong></td>
+                <td><code>dutyFor_injective</code><br><code>beacon_finite_lifecycle_realization</code><br><code>run_guarantee_responsibility</code><br><code>old_rule_packet_rejected</code></td>
+                <td>無損失接頭辞符号化による <code>Binding</code> の単射性。16状態リアライザ（<code>controlRealizer</code>）による物理保証と義務追跡の一体実現。閾値厳格化時の旧パケット拒否、7種資格記録欠落・未完了義務残存時の確定阻止。</td>
+              </tr>
+              <tr>
+                <td><strong>§5. 非空性と分離反例</strong></td>
+                <td><code>current_answer_insufficient</code><br><code>finite_nuisance_realization</code><br><code>archiveQuery_infinite_index</code><br><code>origin_blind_impossible</code></td>
+                <td>現在応答が同一でも証拠撤回後に分岐する状態対の実現不能性、無関係カウンタを省いた4状態実現、任意キー照会による無限指数反例、および起源盲目報告の不可能性証明。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary>2. 証明の境界と非主張事項（Proof Boundaries &amp; Non-Claims）</summary>
+        <div class="details-content">
+          <ul>
+            <li><strong>離散整数格子と連続核積分の境界</strong>：本パッケージが Lean 4 で形式検証しているのは、固定された行列区間証明書（<code>witness_boxes</code>）を入力とした離散整数格子上の力学系・残差・証拠・義務追跡です。連続畳み込み積分や物理測定からの区間導出そのものは前段の有理数値計算および研究報告に依拠します。</li>
+            <li><strong>有限オンライン状態と外部アーカイブの区別</strong>：16状態（4ビット）は固定ルール・一つの確認義務の範囲・二人の担当者を持つ具体例のオンライン制御・判定状態であり、全イベント記録・世代・ソース来歴を保存する外部アーカイブ（<code>ControlTrace</code> / <code>Run</code>）の記憶容量まで有限になるわけではありません。</li>
+            <li><strong>外部供給すべき前提</strong>：データや資格レコードの暗号学的真正性（<code>trusted = true</code>）、現実の法的権限の正当性、および世界モデルと実物理システムの忠実性は、モデル外部の運用責任として供給される前提です。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>3. 再現コマンドと公理監査手順（Reproducibility）</summary>
+        <div class="details-content">
+          <p>
+            Lean 4.19.0 および Python 3.11+（標準ライブラリのみ使用）が導入された環境で、リポジトリルートから以下を実行することで全証明のビルド、ソース・公理監査、および独立有限診断を再現できます。
+          </p>
+          <pre><code>lake update
+python3 verify.py --check-sources
+lake build --wfail
+python3 verify.py --audit
+python3 verify.py</code></pre>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 株式会社AIアシュアランス (AI Assurance, Inc.) — All rights reserved.</span>
+      <span>Beacon × Finite Closure Research Program</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Verification Scripts -->
+  <script>
+    (function () {
+      // Tab switching for EXHIBIT 4
+      const tabs = document.querySelectorAll(".lab-tab");
+      const panes = document.querySelectorAll(".lab-pane");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.remove("active"));
+          panes.forEach((p) => p.classList.remove("active"));
+          tab.classList.add("active");
+          const target = document.getElementById(tab.dataset.tab);
+          if (target) target.classList.add("active");
+        });
+      });
+
+      // Lab A: Exact 7-step scenario from `controlScenario`
+      const scenarioSteps = [
+        {
+          stepLabel: "初期状態",
+          shortName: "Initial",
+          direct: true,
+          alt: true,
+          latch: false,
+          owner: "owner-A",
+          verdict: "PASS",
+          trap: false,
+          title: "初期状態：2つの独立証拠が揃っており、未完了の責任義務はない",
+          body: "直接観測証拠と代替証拠の双方が有効なため、システムは PASS（適合）を返します。まだ一度も保留（HOLD）が発生していないため、責任ラッチ（Duty Latch）は OFF です。",
+          thm: "control_pass_sound / controlRealizer"
+        },
+        {
+          stepLabel: "Event 1",
+          shortName: "withdrawDirect",
+          direct: false,
+          alt: true,
+          latch: false,
+          owner: "owner-A",
+          verdict: "PASS",
+          trap: false,
+          title: "Step 1（直接証拠の失効）：代替証拠が生きているため PASS を維持",
+          body: "直接観測証拠が失効（withdrawDirect）しましたが、独立した代替証拠が有効であるため、すべての整合世界で安全基準が満たされます。判定は PASS のまま維持され、新たな確認義務も発生しません。",
+          thm: "controlVerdict afterOne = .pass ∧ afterOne.2.1 = false"
+        },
+        {
+          stepLabel: "Event 2",
+          shortName: "withdrawAlt",
+          direct: false,
+          alt: false,
+          latch: true,
+          owner: "owner-A",
+          verdict: "HOLD",
+          trap: true,
+          title: "Step 2（代替証拠も失効）：判定が HOLD に転じ、責任ラッチが自動点灯（ON）",
+          body: "両方の証拠が失われたため、基準を満たす世界と満たさない世界の双方が排除できなくなり、判定は HOLD（保留）になります。この瞬間、担当者を owner-A とする確認義務（Duty Latch = ON）が台帳に自動登録されます。",
+          thm: "control_nonpass_latched / controlVerdict afterBoth = .hold"
+        },
+        {
+          stepLabel: "Event 3",
+          shortName: "handoff",
+          direct: false,
+          alt: false,
+          latch: true,
+          owner: "owner-B",
+          verdict: "HOLD",
+          trap: false,
+          title: "Step 3（担当者の正規引き継ぎ）：義務を保持したまま担当を owner-B へ移管",
+          body: "権限確認済みの引き継ぎ（handoff true true）により、現在の担当者が owner-A から owner-B へ変更されます。引き継ぎを行っても確認義務そのものは消えず、Duty Latch は ON のまま来歴が追跡されます。",
+          thm: "controlArchivePolicy.transfer / history_has_endpoint"
+        },
+        {
+          stepLabel: "Event 4",
+          shortName: "restoreDirect",
+          direct: true,
+          alt: false,
+          latch: true,
+          owner: "owner-B",
+          verdict: "PASS",
+          trap: true,
+          title: "【重要】Step 4（直接証拠が回復）：数値判定は PASS に戻るが、責任ラッチは消えない！",
+          body: "直接証拠の再取得（restoreDirect）により数値上の判定は PASS に回復します。しかし責任OSの設計では、一度発生した確認義務は証拠の回復だけでは自動消滅しません。Duty Latch は ON のまま維持され、権限者による完了手続きを要求し続けます。",
+          thm: "controlVerdict afterRestore = .pass ∧ afterRestore.2.1 = true"
+        },
+        {
+          stepLabel: "Event 5",
+          shortName: "closeAt F T",
+          direct: true,
+          alt: false,
+          latch: true,
+          owner: "owner-B",
+          verdict: "PASS",
+          trap: false,
+          title: "Step 5（無権限の完了操作）：認可フラグが false のため義務完了を拒否",
+          body: "現在の担当者 owner-B 名義であっても、外部認可フラグが false の完了操作（closeAt false true）はポリシーによって拒否されます。Duty Latch は ON のまま残存します。",
+          thm: "control_drop_requires_close (authorized = true が必須)"
+        },
+        {
+          stepLabel: "Event 6",
+          shortName: "closeAt T F",
+          direct: true,
+          alt: false,
+          latch: true,
+          owner: "owner-B",
+          verdict: "PASS",
+          trap: false,
+          title: "Step 6（旧担当者による完了操作）：現在の責任者 owner-B でないため拒否",
+          body: "認可フラグが true であっても、現在の正当な責任者（owner-B）ではなく旧担当者（owner-A）を指定した完了操作（closeAt true false）は拒否されます。",
+          thm: "controlCloseAllowed (owner = r.before.2.2 が必須)"
+        },
+        {
+          stepLabel: "Event 7",
+          shortName: "closeAt T T",
+          direct: true,
+          alt: false,
+          latch: false,
+          owner: "owner-B",
+          verdict: "PASS",
+          trap: false,
+          title: "Step 7（正当な完了手続き）：PASS と権限者認可が揃い、責任が正式に完了（OFF）",
+          body: "現在の判定が PASS であり、かつ現在の正当な担当者（owner-B）の認可（authorized = true）が揃った完了操作（closeAt true true）によって初めて Duty Latch が OFF になり、監査可能な形で責任が完結します。",
+          thm: "beacon_finite_lifecycle_realization / controlScenarioTrace"
+        }
+      ];
+
+      let currentIdx = 0;
+      let playTimer = null;
+
+      const trackEl = document.getElementById("timeline-track");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnPlay = document.getElementById("btn-play");
+
+      function computeControlCode(s) {
+        return (s.direct ? 8 : 0) + (s.alt ? 4 : 0) + (s.latch ? 2 : 0) + (s.owner === "owner-B" ? 1 : 0);
+      }
+
+      function renderTimeline() {
+        trackEl.innerHTML = "";
+        scenarioSteps.forEach((s, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step-node" + (idx === currentIdx ? " active" : "");
+          btn.innerHTML = `<span class="step-node-num">${s.stepLabel}</span><span class="step-node-name">${s.shortName}</span>`;
+          btn.addEventListener("click", () => {
+            stopPlay();
+            currentIdx = idx;
+            updateDashboard();
+          });
+          trackEl.appendChild(btn);
+        });
+      }
+
+      function updateDashboard() {
+        const s = scenarioSteps[currentIdx];
+        const code = computeControlCode(s);
+        const bin = code.toString(2).padStart(4, "0");
+
+        document.getElementById("step-indicator").textContent = `Step ${currentIdx} / 7（${s.shortName}）`;
+        document.getElementById("val-code").textContent = `${bin}₂ (Code: ${code})`;
+
+        document.getElementById("val-evidence").textContent =
+          `直接: ${s.direct ? "有効" : "失効"} / 代替: ${s.alt ? "有効" : "失効"}`;
+        document.getElementById("sub-evidence").textContent =
+          (s.direct || s.alt) ? "少なくとも1系統の有効証拠が存在" : "有効な証拠が0件（不確実性拡大）";
+
+        const verdictEl = document.getElementById("val-verdict");
+        if (s.verdict === "PASS") {
+          verdictEl.innerHTML = `<span class="badge badge-pass">PASS（適合）</span>`;
+          document.getElementById("sub-verdict").textContent = "全整合世界で安全基準を充足";
+        } else {
+          verdictEl.innerHTML = `<span class="badge badge-hold">HOLD（保留）</span>`;
+          document.getElementById("sub-verdict").textContent = "違反世界の可能性を排除不能";
+        }
+
+        const dutyEl = document.getElementById("val-duty");
+        if (s.latch) {
+          dutyEl.innerHTML = `<span class="badge badge-crimson">ON（未完了義務あり）</span>`;
+        } else {
+          dutyEl.innerHTML = `<span class="badge badge-neutral">OFF（未完了義務なし）</span>`;
+        }
+        document.getElementById("sub-duty").textContent = `現在担当者：${s.owner}`;
+
+        const expBox = document.getElementById("sim-explanation");
+        expBox.className = "sim-explanation" + (s.trap ? " highlight-trap" : "");
+        document.getElementById("exp-title").textContent = s.title;
+        document.getElementById("exp-body").textContent = s.body;
+        document.getElementById("exp-thm").innerHTML = `対応する Lean 4 定理：<code>${s.thm}</code>`;
+
+        btnPrev.disabled = currentIdx === 0;
+        btnNext.disabled = currentIdx === scenarioSteps.length - 1;
+        renderTimeline();
+      }
+
+      function stopPlay() {
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+          btnPlay.textContent = "▶ 自動再生";
+        }
+      }
+
+      btnPrev.addEventListener("click", () => {
+        stopPlay();
+        if (currentIdx > 0) {
+          currentIdx--;
+          updateDashboard();
+        }
+      });
+
+      btnNext.addEventListener("click", () => {
+        stopPlay();
+        if (currentIdx < scenarioSteps.length - 1) {
+          currentIdx++;
+          updateDashboard();
+        }
+      });
+
+      btnPlay.addEventListener("click", () => {
+        if (playTimer) {
+          stopPlay();
+          return;
+        }
+        if (currentIdx === scenarioSteps.length - 1) {
+          currentIdx = 0;
+          updateDashboard();
+        }
+        btnPlay.textContent = "■ 停止";
+        playTimer = setInterval(() => {
+          if (currentIdx < scenarioSteps.length - 1) {
+            currentIdx++;
+            updateDashboard();
+          } else {
+            stopPlay();
+          }
+        }, 1800);
+      });
+
+      updateDashboard();
+
+      // Lab B: Rule Evolution & 7-Credential Gate Verifier
+      let ruleMode = "broad"; // "broad" (3d/2) or "strict" (d/2)
+      const btnBroad = document.getElementById("btn-rule-broad");
+      const btnStrict = document.getElementById("btn-rule-strict");
+      const chkPacketMatch = document.getElementById("chk-packet-match");
+      const chkDutiesClear = document.getElementById("chk-duties-clear");
+      const credChks = document.querySelectorAll(".cred-chk");
+
+      function updateLabB() {
+        const isBroad = ruleMode === "broad";
+        btnBroad.className = "sim-btn" + (isBroad ? " teal-active" : "");
+        btnStrict.className = "sim-btn" + (!isBroad ? " teal-active" : "");
+
+        const verdictIsPass = isBroad;
+        const packetValid = chkPacketMatch.checked;
+        if (!verdictIsPass) chkDutiesClear.checked = false;
+        chkDutiesClear.disabled = !verdictIsPass;
+        const dutiesClear = chkDutiesClear.checked;
+        let readyCount = 0;
+        credChks.forEach((c) => {
+          if (c.checked) readyCount++;
+        });
+        const allCredsReady = readyCount === 7;
+        const canFinalize = verdictIsPass && packetValid && dutiesClear && allCredsReady;
+
+        document.getElementById("lb-cond").textContent = isBroad ? "c_t ≤ 1（1以下を許容）" : "c_t = 0（ゼロ入力のみ許容）";
+        document.getElementById("lb-verdict").innerHTML = verdictIsPass
+          ? `<span class="badge badge-pass">PASS（適合）</span>`
+          : `<span class="badge badge-hold">HOLD（適合を確定できない）</span>`;
+
+        document.getElementById("lb-verify").innerHTML = packetValid
+          ? `<span class="badge badge-pass">TRUE（再計算結果と一致）</span>`
+          : `<span class="badge badge-crimson">FALSE（stale_rejected）</span>`;
+
+        document.getElementById("lb-ready").innerHTML = allCredsReady
+          ? `<span class="badge badge-pass">7 / 7 完備</span>`
+          : `<span class="badge badge-crimson">${readyCount} / 7（資格欠落）</span>`;
+
+        document.getElementById("lb-duties").innerHTML = dutiesClear
+          ? `<span class="badge badge-pass">ゼロ</span>`
+          : `<span class="badge badge-crimson">未解決義務あり</span>`;
+
+        document.getElementById("lb-final").innerHTML = canFinalize
+          ? `<span class="badge badge-pass">PERMITTED（最終確定可）</span>`
+          : `<span class="badge badge-crimson">BLOCKED（最終確定阻止）</span>`;
+
+        const noteBox = document.getElementById("lb-note");
+        const noteTitle = document.getElementById("lb-note-title");
+        const noteBody = document.getElementById("lb-note-body");
+
+        if (canFinalize) {
+          noteBox.className = "sim-explanation";
+          noteTitle.textContent = "すべての条件が揃い、第三者検証可能な形で業務を完了できます";
+          noteBody.textContent = "現行PASS、パケットの一致、未解決義務ゼロ、7種の有効な現場資格記録という条件が揃っています。";
+        } else {
+          noteBox.className = "sim-explanation highlight-trap";
+          const reasons = [];
+          if (!verdictIsPass) reasons.push("閾値厳格化（d/2）により同じ証拠 c₀≤1 では適合を確定できず、HOLDとなり確認義務が発生（rule_change_requires_recheck）");
+          if (!packetValid) reasons.push("パケットが現行文脈・証拠・再計算した判定と一致せず、受領不可（verify / old_rule_packet_rejected）");
+          if (!dutiesClear) reasons.push("未解決義務が残っているため最終確定不可（finalizable）");
+          if (!allCredsReady) reasons.push(`7種の必須現場記録のうち ${7 - readyCount} 件が欠落しているため数値に関係なく確定阻止（missing_credential_blocks）`);
+          noteTitle.textContent = "最終確定がブロックされました（理由：" + reasons.length + "件）";
+          noteBody.textContent = reasons.join("。 ") + "。";
+        }
+      }
+
+      function changeRule(nextRule) {
+        if (ruleMode !== nextRule) {
+          ruleMode = nextRule;
+          // A packet from the preceding context cannot remain current.
+          chkPacketMatch.checked = false;
+        }
+        updateLabB();
+      }
+
+      btnBroad.addEventListener("click", () => changeRule("broad"));
+      btnStrict.addEventListener("click", () => changeRule("strict"));
+
+      chkPacketMatch.addEventListener("change", updateLabB);
+      chkDutiesClear.addEventListener("change", updateLabB);
+      credChks.forEach((c) => c.addEventListener("change", updateLabB));
+
+      updateLabB();
+    })();
+  </script>
+</body>
+</html>
