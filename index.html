@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beacon × 有限閉包 — AIの安全運用に、最後まで責任を持てる数学。</title>
+  <title>Beacon × 有限閉包 — AIの判断には証明を。企業の決断には、説明できる責任を。</title>
   <!-- KaTeX for crisp mathematical formulas -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -1168,6 +1168,72 @@
       flex-wrap: wrap;
       gap: 1rem;
     }
+
+    /* Short entry: read the principle before opening the technical exhibits. */
+    .top-bar-inner { gap: .35rem .75rem; }
+    .top-pill { letter-spacing: 0; }
+    header.hero { padding: 2.7rem 0; }
+    .hero-grid { grid-template-columns: 1.06fr .94fr; gap: 2.2rem; }
+    .hero h1 { font-size: clamp(2.05rem, 4.2vw, 3.12rem); line-height: 1.27; margin: .6rem 0 .85rem; }
+    .hero .kicker { font-size: .79rem; letter-spacing: .08em; margin: 0; }
+    .hero-sub { font-size: 1.02rem; line-height: 1.75; margin-bottom: 1.3rem; max-width: 30em; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.15rem; }
+    .hero-link { display: inline-flex; align-items: center; gap: .5rem; font-size: .87rem; font-weight: 700; color: var(--navy); text-decoration: none; }
+    .hero-link.primary { padding: .66rem 1.05rem; border-radius: var(--radius); background: var(--navy-deep); color: white; }
+    .hero-link:hover { text-decoration: underline; }
+    .hero-link:focus-visible, .technical-fold > summary:focus-visible { outline: 3px solid #007a78; outline-offset: 4px; }
+    .hero-visual-frame { padding: 1.15rem 1.1rem 1rem; }
+    .hero-visual-caption { text-transform: none; font-size: .78rem; margin-bottom: .7rem; letter-spacing: .035em; }
+    .quick-diagram { border-collapse: separate; border-spacing: .3rem; width: 100%; table-layout: fixed; font-size: .8rem; text-align: center; }
+    .quick-diagram th, .quick-diagram td { padding: .58rem .14rem; vertical-align: middle; line-height: 1.45; font-weight: 700; }
+    .quick-diagram thead th { font-size: .77rem; color: var(--ink-secondary); padding: .25rem 0 .35rem; }
+    .quick-diagram th:first-child { width: 19%; text-align: left; color: var(--ink-secondary); font-weight: 700; }
+    .quick-diagram .hold { color: var(--amber); background: var(--amber-bg); border: 1px solid #fde68a; }
+    .quick-diagram .pass { color: var(--teal-dark); background: var(--teal-bg); border: 1px solid #99f6e4; }
+    .quick-diagram .open-duty { color: var(--crimson); background: var(--crimson-bg); border: 1px solid #fecaca; }
+    .quick-diagram .closed-duty { color: white; background: var(--navy-deep); border: 1px solid var(--navy-deep); }
+    .quick-diagram td { border-radius: 3px; }
+    .quick-diagram .recovery { box-shadow: inset 0 0 0 1px currentColor; }
+    .hero-insight { font-size: 1.01rem; text-align: center; line-height: 1.45; font-weight: 800; color: var(--navy-deep); margin-top: .65rem; }
+    main.container { padding-top: 2.1rem; }
+    .section-lead code, .appendix-intro code { overflow-wrap: anywhere; white-space: normal; }
+    section.quick-pillars { margin-bottom: 1.7rem; }
+    .quick-pillars .action-title { font-size: 1.25rem; border: none; margin-bottom: .7rem; padding: 0; }
+    .quick-pillars .pillar-card { padding: .85rem .95rem; min-height: 0; }
+    .quick-pillars .pillar-top { margin-bottom: .5rem; }
+    .quick-pillars .pillar-icon { width: 23px; height: 23px; }
+    .quick-pillars .pillar-title { font-size: .98rem; margin-bottom: .2rem; }
+    .quick-pillars .pillar-desc { font-size: .81rem; line-height: 1.5; margin-bottom: 0; }
+    .technical-fold { border-color: var(--border-strong); margin: 0 0 2.7rem; }
+    .technical-fold > summary { padding: .85rem 1rem; background: var(--bg-alt); }
+    .technical-fold > summary .fold-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .8rem; }
+    .technical-fold > summary small { color: var(--ink-muted); font-size: .76rem; font-weight: 500; }
+    .technical-fold > .technical-content { padding: 1.4rem 1rem .25rem; }
+    .technical-content > section.deck-section:last-child { margin-bottom: 1.5rem; }
+    #interactive-lab, #math-details { scroll-margin-top: 1rem; }
+    @media (max-width: 880px) {
+      header.hero { padding: 1.55rem 0; }
+      .hero-grid { grid-template-columns: 1fr; gap: 1.05rem; }
+      .hero-visual-frame { max-width: 580px; width: 100%; }
+    }
+    @media (max-width: 540px) {
+      .container { padding: 0 1rem; }
+      main.container { padding-top: 1.5rem; }
+      .top-bar { padding: .5rem 0; }
+      .hero h1 { font-size: clamp(1.85rem, 7.5vw, 2.35rem); }
+      .hero-sub { font-size: .92rem; margin-bottom: 1rem; }
+      .hero-visual-frame { padding: .8rem .65rem; }
+      .quick-diagram { font-size: .76rem; border-spacing: .2rem; }
+      .quick-diagram thead th { font-size: .69rem; }
+      .hero-insight { font-size: .94rem; }
+      .quick-pillars .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+      .quick-pillars .pillar-card { padding: .7rem .6rem; }
+      .quick-pillars .pillar-title { font-size: .88rem; }
+      .quick-pillars .pillar-desc { font-size: .76rem; }
+      .quick-pillars .pillar-top { margin-bottom: .3rem; }
+      .technical-fold > .technical-content { padding: .7rem .5rem .1rem; }
+      .technical-fold .exhibit { padding: .6rem; }
+    }
   </style>
 </head>
 <body>
@@ -1175,167 +1241,68 @@
   <!-- Top Executive Bar -->
   <div class="top-bar">
     <div class="container top-bar-inner">
-      <span class="top-brand">AI Assurance, Inc. | 株式会社AIアシュアランス — Executive Briefing</span>
+      <span class="top-brand">株式会社AIアシュアランス | AI Assurance, Inc.</span>
       <span class="top-pill">
         <span class="top-dot"></span>
-        <span>Lean 4.19.0 Verified | 2,562 Kernel Declarations</span>
+        <span>Lean 4 形式検証済み</span>
       </span>
     </div>
   </div>
 
-  <!-- 01. Hero Section (Two-Column Executive Layout) -->
+  <!-- 01. Quick introduction -->
   <header class="hero">
     <div class="container hero-grid">
       <div>
-        <span class="kicker">BEACON × FINITE CLOSURE — LIFECYCLE ASSURANCE</span>
-        <h1>AIの安全運用に、<br>最後まで責任を持てる数学。</h1>
-        <p class="hero-sub">
-          保証したいことから必要な観測を逆算し、保証と責任を最後までつなぐ基礎数理体系。
-        </p>
-
-        <div class="contrast-grid">
-          <div class="contrast-box keep">
-            <span class="contrast-label">守るもの</span>
-            <ul class="contrast-list">
-              <li>判断の原点を保ち、変化に対応</li>
-              <li>保証が回復しても責任を保持</li>
-            </ul>
-          </div>
-          <div class="contrast-box reduce">
-            <span class="contrast-label">減らせる負担</span>
-            <ul class="contrast-list">
-              <li>保証に不要な観測・監視</li>
-              <li>将来の判断に影響しない複雑性</li>
-            </ul>
-          </div>
+        <span class="kicker">BEACON × 有限閉包｜基礎数理体系</span>
+        <h1>保証と責任を、<br>ひとつの数学で。</h1>
+        <p class="hero-sub">必要な観測を逆算し、変化の中でも判断の根拠と責任をつなぐ。</p>
+        <div class="hero-actions">
+          <a class="hero-link primary" href="#interactive-lab">モデルを動かす <span aria-hidden="true">→</span></a>
+          <a class="hero-link" href="#math-details" onclick="document.getElementById('math-details').open = true">数理構造を見る <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-
-      <!-- Hero Strategic Diagram: The Assurance Continuum -->
       <div class="hero-visual-frame">
-        <div class="hero-visual-caption">
-          <span>The Assurance Continuum</span>
-          <span>Executive Architecture</span>
-        </div>
-        <svg viewBox="0 0 440 310" role="img" aria-label="不確実な現場で保証と責任をつなぐ構造図">
-          <defs>
-            <marker id="h-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2c59"/>
-            </marker>
-            <marker id="h-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#007a78"/>
-            </marker>
-          </defs>
-
-          <!-- Top Zone: Unbounded Complexity -->
-          <rect x="14" y="10" width="412" height="66" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3,2"/>
-          <text x="26" y="30" font-size="10" font-weight="800" fill="#64748b">REAL-WORLD COMPLEXITY（変化し続ける現場）</text>
-          <rect x="26" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
-          <text x="85" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">誤差を含む観測</text>
-          <rect x="161" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
-          <text x="220" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">証拠の失効・撤回</text>
-          <rect x="296" y="39" width="118" height="26" rx="2" fill="#ffffff" stroke="#cbd5e1"/>
-          <text x="355" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">規則改定・担当移管</text>
-
-          <!-- Down Arrows -->
-          <line x1="85" y1="76" x2="85" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
-          <line x1="220" y1="76" x2="220" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
-          <line x1="355" y1="76" x2="355" y2="104" stroke="#0f2c59" stroke-width="1.6" marker-end="url(#h-arr)"/>
-
-          <!-- Middle Zone: Finite Closure Engine -->
-          <rect x="14" y="109" width="412" height="92" rx="3" fill="#f0fdfa" stroke="#007a78" stroke-width="2"/>
-          <text x="220" y="129" text-anchor="middle" font-size="10.5" font-weight="800" fill="#007a78">BEACON × FINITE CLOSURE ENGINE</text>
-
-          <rect x="26" y="138" width="184" height="52" rx="2" fill="#ffffff" stroke="#0f2c59" stroke-width="1.2"/>
-          <text x="118" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#051c2c">判断原点 (Beacon Origin)</text>
-          <text x="118" y="174" text-anchor="middle" font-size="9.5" fill="#334155">基準逆算・義務発生源の固定</text>
-
-          <rect x="230" y="138" width="184" height="52" rx="2" fill="#ffffff" stroke="#007a78" stroke-width="1.2"/>
-          <text x="322" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#007a78">有限閉包 (Finite Closure)</text>
-          <text x="322" y="174" text-anchor="middle" font-size="9.5" fill="#334155">将来判断を変える違いのみ保持</text>
-
-          <!-- Down Arrow to Bottom -->
-          <line x1="220" y1="201" x2="220" y2="226" stroke="#007a78" stroke-width="2" marker-end="url(#h-arr-teal)"/>
-
-          <!-- Bottom Zone: Unbroken Accountability -->
-          <rect x="14" y="231" width="412" height="68" rx="3" fill="#051c2c"/>
-          <text x="26" y="251" font-size="10" font-weight="800" fill="#5eead4">UNBROKEN ACCOUNTABILITY（最後まで途切れない説明責任）</text>
-          <text x="26" y="270" font-size="10.5" font-weight="700" fill="#ffffff">✓ 根拠回復でも義務は消えず、権限者の完了手続きまで追跡</text>
-          <text x="26" y="287" font-size="10.5" font-weight="700" fill="#ffffff">✓ PASS・未解決義務ゼロ・必要な現場記録が揃えば完了可</text>
-        </svg>
+        <div class="hero-visual-caption"><span>例えば、証拠が失効したとき</span></div>
+        <table class="quick-diagram" aria-label="証拠が回復しても確認義務が残る例">
+          <thead><tr><th scope="col"><span aria-hidden="true"></span></th><th scope="col">証拠失効</th><th scope="col">証拠回復</th><th scope="col">正規完了</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">保証判定</th><td class="hold">保留</td><td class="pass recovery">適合</td><td class="pass">適合</td></tr>
+            <tr><th scope="row">確認義務</th><td class="open-duty">未完了</td><td class="open-duty recovery">未完了</td><td class="closed-duty">完了</td></tr>
+          </tbody>
+        </table>
+        <p class="hero-insight">保証が回復しても、責任は残る。</p>
       </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- 02. Four Pillars of Complete Accountability -->
-    <section class="deck-section">
-      <span class="section-eyebrow">02. Executive Summary — Four Pillars</span>
-      <h2 class="action-title">保証の生成から責任の完了までをつなぐ4つの数理的機構</h2>
-      <p class="section-lead">
-        保証の意味を保ちながら、必要な観測・判断・責任を一貫して管理する数理構成です。
-      </p>
-
+    <!-- 02. Four mechanisms at a glance -->
+    <section class="deck-section quick-pillars">
+      <h2 class="action-title">数理体系の4つの強み</h2>
       <div class="pillars-grid">
         <div class="pillar-card">
-          <div>
-            <div class="pillar-top">
-              <span class="pillar-num">PILLAR 01</span>
-              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
-              </svg>
-            </div>
-            <div class="pillar-title">未来の判断を変える違いだけを抽出</div>
-            <div class="pillar-desc">将来の応答を区別する必要がある情報だけを保持し、条件が揃えば厳密に有限化します。具体例では16状態（4ビット）で実現しています。</div>
-          </div>
-          <span class="pillar-tag">finite_realizer_iff</span>
+          <div class="pillar-top"><span class="pillar-num">01</span><svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></div>
+          <div class="pillar-title">観測を逆算</div><div class="pillar-desc">保証目的から必要な条件を導く。</div>
         </div>
-
         <div class="pillar-card">
-          <div>
-            <div class="pillar-top">
-              <span class="pillar-num">PILLAR 02</span>
-              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-              </svg>
-            </div>
-            <div class="pillar-title">保証目的から必要な観測を逆算</div>
-            <div class="pillar-desc">判断の原点を保ち、同じ残余拘束から基準に応じた必要十分な入力条件を導出。規則の変更時には旧保証を再検証します。</div>
-          </div>
-          <span class="pillar-tag">beacon_cyber_window_exact</span>
+          <div class="pillar-top"><span class="pillar-num">02</span><svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 7h-6V1M20 7a9 9 0 1 0 1 10"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <div class="pillar-title">変化に対応</div><div class="pillar-desc">判断の原点を保ち、保証を見直す。</div>
         </div>
-
         <div class="pillar-card">
-          <div>
-            <div class="pillar-top">
-              <span class="pillar-num">PILLAR 03</span>
-              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-              </svg>
-            </div>
-            <div class="pillar-title">数値が回復しても責任のバトンを落とさない</div>
-            <div class="pillar-desc">証拠失効で点灯した確認義務は、後から証拠が回復してPASSに戻っても、有権限者の完了手続きまで消えません。</div>
-          </div>
-          <span class="pillar-tag">control_drop_requires_close</span>
+          <div class="pillar-top"><span class="pillar-num">03</span><svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+          <div class="pillar-title">複雑性を抑える</div><div class="pillar-desc">将来の判断に必要な情報を残す。</div>
         </div>
-
         <div class="pillar-card">
-          <div>
-            <div class="pillar-top">
-              <span class="pillar-num">PILLAR 04</span>
-              <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
-              </svg>
-            </div>
-            <div class="pillar-title">保証が成立しても、業務完了は別に判断する</div>
-            <div class="pillar-desc">現行基準へのPASS、未解決義務ゼロ、帰属・権限・承認・真正性・実行・効果・資源の7種の有効な記録を最終確定の条件とします。</div>
-          </div>
-          <span class="pillar-tag">receive_beacon / finalizable</span>
+          <div class="pillar-top"><span class="pillar-num">04</span><svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+          <div class="pillar-title">責任をつなぐ</div><div class="pillar-desc">発生した義務を正規完了まで追う。</div>
         </div>
       </div>
     </section>
 
+    <details class="technical-fold" id="math-details">
+      <summary><span class="fold-label">数理構造の詳細を見る <small>有限化・4値判定・規則変更の3つの図解</small></span></summary>
+      <div class="technical-content">
     <!-- 03. EXHIBIT 1 — End-to-End Architecture & Two-Tier Memory Separation -->
     <section class="deck-section">
       <span class="section-eyebrow">03. Architectural Blueprint</span>
@@ -1686,8 +1653,11 @@
       </div>
     </section>
 
+      </div>
+    </details>
+
     <!-- 06. EXHIBIT 4 — Interactive Verification Lab -->
-    <section class="deck-section">
+    <section class="deck-section" id="interactive-lab">
       <span class="section-eyebrow">06. Interactive Verification Lab</span>
       <h2 class="action-title">形式検証済みの数理モデルの挙動をブラウザ上で体験する</h2>
       <p class="section-lead">
